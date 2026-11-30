@@ -1,0 +1,78 @@
+# Mode pengembangan (hot reload) — file mandiri, tidak perlu compose.yaml:
+#   docker compose -f compose.dev.yaml up -d --build
+# Frontend: http://localhost:3000   API: http://localhost:8000/api   Admin: http://localhost:8000/admin
+# Login demo: demo / demo12345   Admin: admin / admin12345
+# .env tidak wajib; semua variabel punya nilai default untuk pengembangan.
+
+name: agenda-kerja-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-agenda}
+      POSTGRES_USER: ${DB_USER:-agenda}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-agenda}
+      TZ: ${TIME_ZONE:-Asia/Jakarta}
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT_HOST:-5433}:5432"   # akses dari host (DBeaver dll.) di localhost:5433
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # dijalankan lewat sh agar tidak bergantung pada izin eksekusi file di folder host
+    entrypoint: ["sh", "./entrypoint.sh"]
+    command: python manage.py runserver 0.0.0.0:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_ENGINE: postgres
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-agenda}
+      DB_USER: ${DB_USER:-agenda}
+      DB_PASSWORD: ${DB_PASSWORD:-agenda}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-secret}
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DJANGO_TIME_ZONE: ${TIME_ZONE:-Asia/Jakarta}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-admin12345}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@example.com}
+      SEED_DEMO: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- -H 0.0.0.0"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_next:/app/.next
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata_dev:
+  frontend_node_modules:
+  frontend_next:

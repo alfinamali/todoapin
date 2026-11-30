@@ -1,0 +1,55 @@
+{% extends 'admin/base.html' %}
+{% load i18n unfold %}
+
+{% block title %}Dashboard | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="ak-dash">
+    <div class="ak-kpis">
+        {% for k in kpi %}
+            <div class="ak-card ak-kpi ak-{{ k.tone }}">
+                <div class="ak-label">{{ k.label }}</div>
+                <div class="ak-value">{{ k.value }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="ak-card ak-notice">
+        {% if overdue %}
+            <div><a href="{{ overdue_url }}">{{ overdue }} tugas</a> melewati tanggal rencana dan belum selesai (terbawa ke hari ini).</div>
+        {% endif %}
+        <div>{{ routine_count }} rutinitas aktif · progres hari ini <b>{{ progress_pct }}%</b></div>
+        <div class="ak-progress"><i style="width: {{ progress_pct }}%"></i></div>
+    </div>
+
+    <div class="ak-row">
+        <div class="ak-card">
+            <h2>Jam kerja 7 hari terakhir</h2>
+            <div class="ak-sub">Total {{ week_total }} · timer vs catatan manual</div>
+            <div style="height: 280px">
+                {% component "unfold/components/chart/bar.html" with data=chart_data options=chart_options height=280 %}{% endcomponent %}
+            </div>
+        </div>
+        <div class="ak-card">
+            <h2>Timer berjalan <span class="ak-sub" style="font-weight:400">({{ running|length }})</span></h2>
+            <ul class="ak-list">
+                {% for r in running %}
+                    <li>
+                        <b><a href="{{ r.url }}">{{ r.title }}</a></b>
+                        <span class="ak-pill">{{ r.elapsed }}</span>
+                        <small>{{ r.user }} · mulai {{ r.since }}</small>
+                    </li>
+                {% empty %}
+                    <li class="ak-empty">Tidak ada timer yang berjalan.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    {% component "unfold/components/table.html" with table=recent_table title="Sesi kerja terbaru" %}{% endcomponent %}
+</div>
+{% endblock %}

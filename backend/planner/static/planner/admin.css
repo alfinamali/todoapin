@@ -1,0 +1,61 @@
+/* Sentuhan biru pastel untuk Django admin (unfold) */
+:root {
+  --ak-blue: #4F80E1; --ak-blue-soft: #E4EDFC;
+  --ak-sky: #4BA6D9; --ak-sky-soft: #E0F1FA;
+  --ak-mint: #3AAE86; --ak-mint-soft: #DFF5EC;
+  --ak-peach: #E8954A; --ak-peach-soft: #FDEEDD;
+  --ak-lavender: #8572E0; --ak-lavender-soft: #ECE8FC;
+  --ak-rose: #E0677A; --ak-rose-soft: #FCE6EA;
+}
+
+/* latar konten sedikit kebiruan, kartu tetap putih */
+html:not(.dark) #main, html:not(.dark) body { background-color: #F6F9FE; }
+html:not(.dark) #nav-sidebar-inner { background-color: #FFFFFF; }
+
+/* ---------- dashboard ---------- */
+.ak-dash { display: grid; gap: 20px; }
+.ak-kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.ak-card {
+  position: relative; overflow: hidden; background: #fff; border: 1px solid #E3E9F4;
+  border-radius: 10px; padding: 18px 20px;
+}
+.dark .ak-card { background: var(--color-base-900); border-color: var(--color-base-800); }
+.ak-kpi .ak-label { font-size: 13px; color: var(--color-base-500); position: relative; padding-right: 36px; }
+.ak-kpi .ak-value { font-size: 28px; font-weight: 700; line-height: 1.25; margin-top: 4px; white-space: nowrap; position: relative; }
+.ak-kpi::after {
+  content: ""; position: absolute; right: -18px; top: -18px; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--ak-soft);
+}
+.ak-blue { --ak-c: var(--ak-blue); --ak-soft: var(--ak-blue-soft); }
+.ak-sky { --ak-c: var(--ak-sky); --ak-soft: var(--ak-sky-soft); }
+.ak-mint { --ak-c: var(--ak-mint); --ak-soft: var(--ak-mint-soft); }
+.ak-peach { --ak-c: var(--ak-peach); --ak-soft: var(--ak-peach-soft); }
+.ak-lavender { --ak-c: var(--ak-lavender); --ak-soft: var(--ak-lavender-soft); }
+.ak-rose { --ak-c: var(--ak-rose); --ak-soft: var(--ak-rose-soft); }
+.ak-kpi .ak-value { color: var(--ak-c); }
+
+.ak-notice { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.ak-notice a { color: var(--ak-blue); font-weight: 500; }
+.ak-notice .ak-muted { color: var(--color-base-500); }
+
+.ak-row { display: grid; gap: 20px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .ak-row { grid-template-columns: minmax(0, 1fr); } }
+.ak-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; color: var(--color-base-900); }
+.dark .ak-card h2 { color: var(--color-base-100); }
+.ak-sub { font-size: 13px; color: var(--color-base-500); margin-bottom: 14px; }
+
+.ak-progress { height: 8px; background: var(--ak-blue-soft); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.ak-progress > i { display: block; height: 100%; background: var(--ak-mint); border-radius: 99px; }
+
+.ak-list { list-style: none; margin: 0; padding: 0; }
+.ak-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #E3E9F4; }
+.dark .ak-list li { border-color: var(--color-base-800); }
+.ak-list li:last-child { border-bottom: 0; }
+.ak-list b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-base-900); }
+.dark .ak-list b { color: var(--color-base-100); }
+.ak-list small { color: var(--color-base-500); font-size: 12px; }
+.ak-pill {
+  align-self: center; grid-row: span 2; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px;
+  background: var(--ak-mint-soft); color: #1F7A5B; white-space: nowrap;
+}
+.ak-empty { color: var(--color-base-500); font-size: 14px; padding: 8px 0; }
